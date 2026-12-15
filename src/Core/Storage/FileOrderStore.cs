@@ -26,14 +26,13 @@ public sealed class FileOrderStore : IOrderStore
     private void EnsureLoaded()
     {
         if (_loaded) return;
-        // Завантаження відбувається один раз; повторний запуск читає файл.
         if (File.Exists(_path))
         {
             var json = File.ReadAllText(_path);
             var dtos = JsonSerializer.Deserialize<List<OrderDto>>(json) ?? [];
             foreach (var dto in dtos)
             {
-                var order = Order.FromDto(dto); // повторна перевірка інваріантів
+                var order = Order.FromDto(dto);
                 if (!_cache.TryAdd(order.Id, order))
                     throw new InvalidDataException($"Дублікат id={order.Id} у файлі {_path}.");
             }
@@ -43,7 +42,7 @@ public sealed class FileOrderStore : IOrderStore
             foreach (var item in _seed)
                 if (!_cache.TryAdd(item.Id, Copy(item)))
                     throw new InvalidOperationException($"Повторюється початковий id={item.Id}.");
-            Flush(); // створюємо файл лише для першого запуску
+            Flush();
         }
         _loaded = true;
     }
